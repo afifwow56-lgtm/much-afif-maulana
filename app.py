@@ -2,78 +2,47 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-st.set_page_config(
-    page_title="Aplikasi Statistik",
-    page_icon="📊",
-    layout="wide"
-)
+st.set_page_config(page_title="Aplikasi Statistik", layout="wide")
 
-st.title("📊 Aplikasi Statistik Sederhana")
+st.title("📊 Aplikasi Statistik")
 
-st.write("Masukkan data angka dipisahkan dengan koma.")
+# Dataset contoh
+df = pd.DataFrame({
+    "Mahasiswa": [
+        "A","B","C","D","E",
+        "F","G","H","I","J"
+    ],
+    "Nilai": [
+        78,85,90,65,88,
+        72,95,80,76,84
+    ]
+})
 
-data_input = st.text_area(
-    "Contoh:",
-    "10,20,30,40,50"
-)
+st.subheader("Dataset")
 
+st.dataframe(df)
 
-def hitung_statistik(data):
+st.subheader("Statistik Deskriptif")
 
-    arr = np.array(data)
+st.write(df["Nilai"].describe())
 
-    hasil = {
-        "Jumlah Data": len(arr),
-        "Total": np.sum(arr),
-        "Mean": np.mean(arr),
-        "Median": np.median(arr),
-        "Minimum": np.min(arr),
-        "Maximum": np.max(arr),
-        "Range": np.max(arr) - np.min(arr),
-        "Varians": np.var(arr),
-        "Standar Deviasi": np.std(arr)
-    }
+st.metric("Mean", round(df["Nilai"].mean(),2))
+st.metric("Median", round(df["Nilai"].median(),2))
+st.metric("Standar Deviasi", round(df["Nilai"].std(),2))
+st.metric("Varians", round(df["Nilai"].var(),2))
 
-    return hasil
+st.subheader("Grafik Batang")
+st.bar_chart(df.set_index("Mahasiswa"))
 
+st.subheader("Grafik Garis")
+st.line_chart(df.set_index("Mahasiswa"))
 
-if st.button("Hitung Statistik"):
+st.subheader("Histogram")
 
-    try:
+hist = np.histogram(df["Nilai"], bins=5)
+hist_df = pd.DataFrame({
+    "Interval": [f"{round(hist[1][i],1)}-{round(hist[1][i+1],1)}" for i in range(len(hist[0]))],
+    "Frekuensi": hist[0]
+})
 
-        data = [
-            float(x.strip())
-            for x in data_input.split(",")
-            if x.strip() != ""
-        ]
-
-        if len(data) == 0:
-            st.error("Data tidak boleh kosong.")
-        else:
-
-            hasil = hitung_statistik(data)
-
-            st.success("Perhitungan Berhasil")
-
-            df = pd.DataFrame(
-                hasil.items(),
-                columns=["Statistik", "Nilai"]
-            )
-
-            st.dataframe(df, use_container_width=True)
-
-            st.subheader("Data")
-
-            st.write(data)
-
-            st.subheader("Grafik")
-
-            grafik = pd.DataFrame({"Data": data})
-
-            st.bar_chart(grafik)
-
-            st.line_chart(grafik)
-
-    except Exception:
-
-        st.error("Masukkan hanya angka yang dipisahkan koma.")
+st.bar_chart(hist_df.set_index("Interval"))
